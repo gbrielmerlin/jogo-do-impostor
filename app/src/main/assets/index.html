@@ -69,6 +69,10 @@ h2{font-size:18px;margin:26px 0 12px;font-weight:600}
     </div>
   </div>
 
+  <h2>Nomes dos jogadores</h2>
+  <div class="names" id="names"></div>
+  <p class="note" style="color:var(--mute);font-size:13px;margin:8px 2px 0">Na hora de ver a palavra, cada um toca no próprio nome.</p>
+
   <h2>Categorias</h2>
   <button class="row" id="openCats">
     <span class="ico" style="background:var(--card2);margin:0;width:44px;height:44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="#a78bfa"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
@@ -80,8 +84,6 @@ h2{font-size:18px;margin:26px 0 12px;font-weight:600}
   <button class="row" id="tHint"><span class="t"><b>Dica para o impostor</b><span>O impostor recebe uma pista sobre a palavra</span></span><span class="sw on"></span></button>
   <button class="row" id="tCat"><span class="t"><b>Mostrar a categoria ao impostor</b><span>Ele sabe se é comida, lugar, animal…</span></span><span class="sw on"></span></button>
 
-  <h2>Nomes dos jogadores</h2>
-  <div class="names" id="names"></div>
 </section>
 
 <!-- ===== CATEGORIAS ===== -->
@@ -126,15 +128,30 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:16px;color:var(--ink
 .card .hint{margin-top:18px;background:#f59e0b22;color:#fcd34d;border-radius:14px;padding:10px 16px}
 .cover{font-size:18px;font-weight:600;color:var(--pur2)}
 .cover svg{display:block;margin:0 auto 14px}
-.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:20px}
-.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.d{background:var(--pur)}
+.card{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;transition:transform .12s}
+.card.held{transform:scale(.97)}
+.card *{pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
+.pl{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 10px;font-weight:600;font-size:17px;min-height:76px;overflow-wrap:anywhere}
+.pl small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}
+.pl.seen{border-color:var(--ok);background:#15281f}
+.pl.seen small{color:#86efac}
+.prog{height:8px;background:var(--card);border-radius:8px;overflow:hidden;margin:14px 0 4px}
+.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
 </style>
 <section id="reveal" class="wrap hidden">
-  <div class="pass">
-    <div class="num" id="rNum">Jogador 1 de 4</div>
+  <div id="rGrid">
+    <h1>Quem vai ver?</h1>
+    <p class="sub">Toque no seu nome e pegue o celular sem ninguém olhar.</p>
+    <div class="prog"><i id="rProg"></i></div>
+    <div class="num" id="rCount" style="color:var(--mute);font-size:14px;text-align:center"></div>
+    <div class="grid" id="plist"></div>
+  </div>
+  <div id="rOne" class="pass hidden">
+    <div class="num">Celular com</div>
     <h1 id="rName">Jogador 1</h1>
-    <button class="card" id="rCard"></button>
-    <div class="dots" id="rDots"></div>
+    <div class="card" id="rCard" role="button" tabindex="0" aria-label="Segure para ver sua palavra"></div>
+    <p class="sub" style="margin-top:14px" id="rTip">Segure o dedo no card. Ao soltar, a palavra some.</p>
   </div>
 </section>
 
@@ -191,7 +208,7 @@ const load=(k,d)=>{try{const v=localStorage.getItem('imp_'+k);return v?JSON.pars
 const save=(k,v)=>{try{localStorage.setItem('imp_'+k,JSON.stringify(v))}catch(e){}};
 
 const S=load('s',{p:4,i:1,hint:true,cat:true,sel:['Comidas'],names:[],custom:''});
-let tmpSel=[],used=new Set(),G=null,step=0,shown=false,revealed=false,view='setup';
+let tmpSel=[],used=new Set(),G=null,cur=0,sub='grid',seen=new Set(),peeked=false,holding=false,revealed=false,view='setup';
 
 const maxImp=()=>Math.max(1,Math.floor((S.p-1)/2));
 const customWords=()=>S.custom.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.split(/\s+-\s+|:/);return{w:m[0].trim(),h:(m[1]||'').trim()}}).filter(x=>x.w);
@@ -206,9 +223,10 @@ function foot(){
   s.classList.add('hidden');$('mainBtn').parentElement.parentElement.classList.remove('hidden');
   if(view==='setup'){m.textContent='▶  Começar jogo'}
   else if(view==='cats'){$('mainBtn').parentElement.parentElement.classList.add('hidden')}
-  else if(view==='reveal'){m.textContent=shown?(step<S.p-1?'Esconder e passar adiante':'Esconder e começar'):'Toque na carta para ver'}
+  else if(view==='reveal'&&sub==='grid'){const f=S.p-seen.size;m.textContent=f?`Faltam ${f} ${f>1?'jogadores':'jogador'}`:'Todos viram — começar'}
+  else if(view==='reveal'){m.textContent=peeked?'Pronto, passar o celular':'Segure o card para ver';if(!peeked){s.classList.remove('hidden');s.textContent='Não sou eu — voltar'}}
   else if(view==='play'){m.textContent=revealed?'Nova partida':'Revelar o impostor';s.classList.remove('hidden');s.textContent=revealed?'Ajustes':'Ajustes (encerra a partida)'}
-  m.disabled=view==='reveal'&&!shown;m.style.opacity=m.disabled?.5:1;
+  m.disabled=view==='reveal'&&(sub==='grid'?seen.size<S.p:!peeked);m.style.opacity=m.disabled?.5:1;
 }
 
 function renderSetup(){
@@ -241,24 +259,39 @@ function newGame(){
   const pick=free[Math.floor(Math.random()*free.length)];used.add(pick.c+pick.w);
   const idx=[...Array(S.p).keys()].sort(()=>Math.random()-.5);
   G={word:pick,imps:new Set(idx.slice(0,S.i)),first:Math.floor(Math.random()*S.p)};
-  step=0;shown=false;revealed=false;renderReveal();show('reveal');
+  seen=new Set();sub='grid';peeked=false;revealed=false;renderReveal();show('reveal');
 }
 
 function renderReveal(){
-  $('rNum').textContent=`Jogador ${step+1} de ${S.p}`;
-  $('rName').textContent=nameOf(step);
-  const c=$('rCard');c.classList.remove('imp');
-  if(!shown){
-    c.innerHTML=`<div class="cover"><svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.6"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Só ${esc(nameOf(step))} pode olhar<br><span style="color:var(--mute);font-weight:400;font-size:15px">Toque para revelar</span></div>`;
-  }else if(G.imps.has(step)){
+  $('rGrid').classList.toggle('hidden',sub!=='grid');$('rOne').classList.toggle('hidden',sub==='grid');
+  if(sub==='grid'){
+    $('rProg').style.width=(seen.size/S.p*100)+'%';
+    $('rCount').textContent=`${seen.size} de ${S.p} já viram`;
+    $('plist').innerHTML=Array.from({length:S.p},(_,i)=>`<button class="pl ${seen.has(i)?'seen':''}" data-i="${i}">${esc(nameOf(i))}<small>${seen.has(i)?'✓ já viu':'toque para ver'}</small></button>`).join('');
+  }else{
+    $('rName').textContent=nameOf(cur);
+    paintCard();
+  }
+  foot();
+}
+
+function paintCard(){
+  const c=$('rCard');c.classList.remove('imp');c.classList.toggle('held',holding);
+  if(!holding){
+    c.innerHTML=`<div class="cover"><svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.6"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1V3.5a1.5 1.5 0 0 1 3 0V10m0-4.5a1.5 1.5 0 0 1 3 0V13a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.8-2.4L3.6 14a1.6 1.6 0 0 1 2.4-2l3 2.5V11"/></svg>Segure para ver<br><span style="color:var(--mute);font-weight:400;font-size:15px">Só ${esc(nameOf(cur))} pode olhar</span></div>`;
+  }else if(G.imps.has(cur)){
     c.classList.add('imp');
     const h=S.hint&&G.word.h;
     c.innerHTML=`<div class="lbl">Você é o</div><div class="word" style="color:#fca5a5">IMPOSTOR</div>${S.cat?`<span class="cat2">Categoria: ${esc(G.word.c)}</span>`:''}${h?`<div class="hint">Dica: <b>${esc(G.word.h)}</b></div>`:''}<div class="lbl" style="margin-top:18px">Disfarce e descubra a palavra</div>`;
   }else{
     c.innerHTML=`<div class="lbl">A palavra secreta é</div><div class="word">${esc(G.word.w)}</div><span class="cat2">${esc(G.word.c)}</span><div class="lbl" style="margin-top:18px">Não deixe ninguém ver</div>`;
   }
-  $('rDots').innerHTML=Array.from({length:S.p},(_,i)=>`<i class="${i<step||(i===step&&shown)?'d':''}"></i>`).join('');
-  foot();
+}
+
+function hold(on){
+  if(holding===on)return;holding=on;
+  if(on&&!peeked){peeked=true;seen.add(cur);foot()}
+  paintCard();
 }
 
 function renderPlay(){
@@ -286,16 +319,28 @@ $('selAll').onclick=()=>{const cs=allCats().map(c=>c.n);tmpSel=tmpSel.length===c
 $('custom').addEventListener('input',()=>{const old=S.custom;S.custom=$('custom').value;const has=customWords().length;if(has&&!old.trim()&&!tmpSel.includes(CUSTOM))tmpSel.push(CUSTOM);if(!has)tmpSel=tmpSel.filter(x=>x!==CUSTOM);renderCats()});
 $('catBack').onclick=()=>{renderSetup();show('setup')};
 $('catSave').onclick=()=>{S.sel=tmpSel.length?tmpSel:['Comidas'];save('s',S);renderSetup();show('setup')};
-$('rCard').onclick=()=>{if(!shown){shown=true;renderReveal()}};
+{
+  const c=$('rCard');
+  c.addEventListener('pointerdown',e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}hold(true)});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture','pointerleave'])c.addEventListener(ev,()=>hold(false));
+  c.addEventListener('contextmenu',e=>e.preventDefault());
+  c.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hold(true)}});
+  c.addEventListener('keyup',()=>hold(false));
+  window.addEventListener('blur',()=>hold(false));
+  document.addEventListener('visibilitychange',()=>hold(false));
+}
+$('plist').addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b)return;cur=+b.dataset.i;sub='card';peeked=false;holding=false;renderReveal();window.scrollTo(0,0)});
+const toGrid=()=>{holding=false;sub='grid';renderReveal()};
 $('mainBtn').onclick=()=>{
   if(view==='setup')newGame();
-  else if(view==='reveal'&&shown){if(step<S.p-1){step++;shown=false;renderReveal()}else{renderPlay();show('play')}}
+  else if(view==='reveal'&&sub==='grid'){if(seen.size>=S.p){renderPlay();show('play')}}
+  else if(view==='reveal'){if(peeked)toGrid()}
   else if(view==='play'){if(!revealed){revealed=true;renderPlay()}else newGame()}
 };
-$('subBtn').onclick=()=>{renderSetup();show('setup')};
+$('subBtn').onclick=()=>{if(view==='reveal'){if(!peeked)toGrid();return}renderSetup();show('setup')};
 
 // Botão voltar do Android: volta para os ajustes em vez de fechar o app
-window.androidBack=()=>{if(view==='setup')return false;if(view==='cats'){renderSetup();show('setup');return true}renderSetup();show('setup');return true};
+window.androidBack=()=>{if(view==='setup')return false;if(view==='reveal'&&sub==='card'){toGrid();return true}if(view==='cats'){renderSetup();show('setup');return true}renderSetup();show('setup');return true};
 renderSetup();foot();
 }
 </script>
