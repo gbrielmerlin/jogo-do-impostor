@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogo do Impostor</title>
+<meta name="claude:search" content="Jogo do Impostor em português para jogar com amigos passando um único celular. Cada jogador vê a palavra secreta, menos o impostor, que recebe só uma dica. Tem várias categorias, nomes dos jogadores e revelação no final, em tema escuro com roxo. Parecido com Spyfall e jogos de dedução social.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0f1a;--card:#18213b;--card2:#1f2a4a;--line:#2a3558;--ink:#f3f4fb;--mute:#9aa3c2;--pur:#8b5cf6;--pur2:#a78bfa;--red:#ef4444;--ok:#22c55e;--gold:#f59e0b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pur2);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+.hidden{display:none!important}
+h1{font-size:30px;line-height:1.05;margin:8px 0 4px;font-weight:800;text-align:center}
+h2{font-size:18px;margin:26px 0 12px;font-weight:600}
+.sub{color:var(--mute);text-align:center;margin:0 0 18px;font-size:15px}
+.big{display:block;width:100%;min-height:58px;border-radius:18px;background:var(--pur);font-weight:800;font-size:19px;box-shadow:0 10px 30px #8b5cf655}
+.ghost{display:block;width:100%;min-height:50px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:600;margin-top:10px}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+.foot>div{max-width:560px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== CONFIGURAÇÃO ===== -->
+<style>
+.hero{display:flex;justify-content:center;margin:6px 0 4px}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.step{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px 10px;text-align:center}
+.step.on{border-color:var(--pur)}
+.ico{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px}
+.step p{margin:0 0 8px;color:var(--mute);font-size:14px}
+.ctr{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ctr button{width:44px;height:44px;border-radius:50%;background:var(--card2);font-size:24px;line-height:1}
+.ctr button:disabled{opacity:.3}
+.ctr b{font-size:38px;font-weight:800}
+.max{font-size:12px;color:var(--mute);margin-top:4px}
+.row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px;width:100%;text-align:left}
+.row .t{flex:1}.row .t b{display:block;font-weight:600}.row .t span{color:var(--mute);font-size:13px}
+.sw{width:52px;height:30px;border-radius:30px;background:var(--card2);position:relative;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--pur)}.sw.on::after{left:25px}
+.names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.names input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+</style>
+<section id="setup" class="wrap">
+  <div class="hero">
+    <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#1f2a4a"/><path d="M22 50c0-16 12-28 26-28s26 12 26 28v22c-4-4-8-4-13 0-4-4-9-4-13 0-4-4-9-4-13 0-5-4-9-4-13 0z" fill="#8b5cf6"/><ellipse cx="38" cy="48" rx="7" ry="5" fill="#fff"/><ellipse cx="58" cy="48" rx="7" ry="5" fill="#fff"/><circle cx="40" cy="48" r="3" fill="#0e0f1a"/><circle cx="60" cy="48" r="3" fill="#0e0f1a"/><path d="M30 38l14 5M66 38l-14 5" stroke="#0e0f1a" stroke-width="4" stroke-linecap="round"/></svg>
+  </div>
+  <h1>Impostor</h1>
+  <p class="sub">Todos recebem a mesma palavra. Menos um.</p>
+
+  <div class="steps">
+    <div class="step on">
+      <div class="ico" style="background:var(--pur)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><circle cx="9" cy="8" r="4"/><circle cx="17" cy="9" r="3"/><path d="M1 20c0-4 4-6 8-6s8 2 8 6zM17 14c3 0 6 2 6 5h-5c0-2-.4-3.6-1-5z"/></svg></div>
+      <p>Jogadores</p>
+      <div class="ctr"><button id="pMinus" aria-label="Menos jogadores">−</button><b id="pVal">4</b><button id="pPlus" aria-label="Mais jogadores">+</button></div>
+    </div>
+    <div class="step">
+      <div class="ico" style="background:var(--red)"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="#fff"/><circle cx="12" cy="12" r="4" fill="#ef4444"/><circle cx="12" cy="12" r="2" fill="#fff"/></svg></div>
+      <p>Impostores</p>
+      <div class="ctr"><button id="iMinus" aria-label="Menos impostores">−</button><b id="iVal">1</b><button id="iPlus" aria-label="Mais impostores">+</button></div>
+      <div class="max" id="iMax">Máx. 1</div>
+    </div>
+  </div>
+
+  <h2>Categorias</h2>
+  <button class="row" id="openCats">
+    <span class="ico" style="background:var(--card2);margin:0;width:44px;height:44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="#a78bfa"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+    <span class="t"><b id="catSum">Comidas</b><span id="catCount">25 palavras</span></span>
+    <span style="font-size:24px;color:var(--mute)">›</span>
+  </button>
+
+  <h2>Opções</h2>
+  <button class="row" id="tHint"><span class="t"><b>Dica para o impostor</b><span>O impostor recebe uma pista sobre a palavra</span></span><span class="sw on"></span></button>
+  <button class="row" id="tCat"><span class="t"><b>Mostrar a categoria ao impostor</b><span>Ele sabe se é comida, lugar, animal…</span></span><span class="sw on"></span></button>
+
+  <h2>Nomes dos jogadores</h2>
+  <div class="names" id="names"></div>
+</section>
+
+<!-- ===== CATEGORIAS ===== -->
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.top h1{margin:0;font-size:26px}
+.back{width:48px;height:48px;border-radius:50%;background:var(--card);font-size:26px}
+.save{background:var(--pur);border-radius:24px;padding:0 20px;height:48px;font-weight:600}
+.stats{display:flex;justify-content:space-around;background:var(--card);border-radius:18px;padding:12px;margin-bottom:10px;font-weight:600;font-size:15px}
+.stats span:nth-child(2){color:var(--ok)}
+.cat{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:10px}
+.cat.on{border-color:var(--pur);background:#1b1736}
+.cat .ci{width:50px;height:50px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:15px;font-weight:800;color:var(--pur2);flex:none}
+.cat.on .ci{background:var(--pur);color:#fff}
+.cat .t{flex:1}.cat b{display:block;font-size:18px}.cat small{color:var(--mute);font-size:13px}
+.chk{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.cat.on .chk{background:var(--pur);border-color:var(--pur)}
+.cat.on .chk::after{content:"";width:12px;height:7px;border:3px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-2px)}
+textarea{width:100%;min-height:150px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.note{color:var(--mute);font-size:13px;margin:6px 2px 0}
+</style>
+<section id="cats" class="wrap hidden">
+  <div class="top"><button class="back" id="catBack" aria-label="Voltar">‹</button><h1>Categorias</h1><button class="save" id="catSave">Salvar</button></div>
+  <div class="stats"><span id="sSel">1 selecionada</span><span id="sWords">25 palavras</span></div>
+  <button class="ghost" id="selAll" style="margin:0 0 14px">Selecionar todas</button>
+  <div id="catList"></div>
+  <h2>Minhas palavras</h2>
+  <textarea id="custom" placeholder="Uma por linha, no formato palavra - dica&#10;Ex.: Churrasco do Zé - Domingo"></textarea>
+  <p class="note">Ficam salvas neste aparelho. Se não puser dica, o impostor recebe só a categoria.</p>
+</section>
+
+<!-- ===== REVELAÇÃO ===== -->
+<style>
+.pass{text-align:center;padding-top:6vh}
+.pass .num{color:var(--mute);font-size:14px}
+.pass h1{font-size:40px;margin:6px 0 18px}
+.card{position:relative;margin:0 auto;max-width:360px;aspect-ratio:3/4;border-radius:28px;background:linear-gradient(160deg,#2a2160,#151b33);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;width:100%}
+.card.imp{background:linear-gradient(160deg,#5a1420,#1a1222);border-color:var(--red)}
+.card .lbl{color:var(--mute);font-size:14px}
+.card .word{font-size:clamp(30px,9vw,44px);font-weight:800;line-height:1.1;margin:10px 0}
+.card .cat2{background:#ffffff14;border-radius:20px;padding:4px 14px;font-size:14px}
+.card .hint{margin-top:18px;background:#f59e0b22;color:#fcd34d;border-radius:14px;padding:10px 16px}
+.cover{font-size:18px;font-weight:600;color:var(--pur2)}
+.cover svg{display:block;margin:0 auto 14px}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.d{background:var(--pur)}
+</style>
+<section id="reveal" class="wrap hidden">
+  <div class="pass">
+    <div class="num" id="rNum">Jogador 1 de 4</div>
+    <h1 id="rName">Jogador 1</h1>
+    <button class="card" id="rCard"></button>
+    <div class="dots" id="rDots"></div>
+  </div>
+</section>
+
+<!-- ===== DISCUSSÃO / FINAL ===== -->
+<style>
+.start{background:var(--card);border-radius:24px;padding:22px;text-align:center;margin:18px 0}
+.start .who{font-size:34px;font-weight:800;color:var(--pur2);margin:6px 0}
+.tips{color:var(--mute);font-size:15px;padding-left:20px;margin:0}
+.res{background:linear-gradient(160deg,#5a1420,#1a1222);border:2px solid var(--red);border-radius:24px;padding:22px;text-align:center;margin:18px 0}
+.res .imps{font-size:30px;font-weight:800;margin:6px 0 14px}
+.res .w{background:#ffffff14;border-radius:16px;padding:12px;margin-top:8px}
+.res .w b{font-size:22px}
+</style>
+<section id="play" class="wrap hidden">
+  <h1>Hora de discutir</h1>
+  <p class="sub">Cada um fala uma palavra ou frase sobre a palavra secreta. Depois, votem em quem acham que é o impostor.</p>
+  <div class="start"><div class="lbl" style="color:var(--mute)">Quem começa</div><div class="who" id="first">Ana</div><div style="color:var(--mute);font-size:14px">depois segue em sentido horário</div></div>
+  <ul class="tips">
+    <li>Não fale a palavra nem algo óbvio demais.</li>
+    <li>O impostor tenta se misturar usando a dica.</li>
+    <li>Se o impostor for descoberto, ainda pode chutar a palavra para vencer.</li>
+  </ul>
+  <div id="result" class="res hidden"></div>
+</section>
+
+<div class="foot"><div>
+  <button class="big" id="mainBtn">▶  Começar jogo</button>
+  <button class="ghost hidden" id="subBtn">Ajustes</button>
+</div></div>
+
+<script>
+{
+const RAW={
+"Comidas":"Pizza:Forno|Sushi:Arroz|Feijoada:Sábado|Hambúrguer:Lanche|Lasanha:Camadas|Coxinha:Festa|Pão de queijo:Minas|Brigadeiro:Aniversário|Churrasco:Domingo|Açaí:Roxo|Pastel:Feira|Sorvete:Verão|Pipoca:Cinema|Macarrão:Itália|Tapioca:Nordeste|Omelete:Ovo|Panqueca:Frigideira|Cachorro-quente:Salsicha|Strogonoff:Batata palha|Moqueca:Bahia|Esfiha:Árabe|Chocolate:Páscoa|Bolo de cenoura:Cobertura|Salada:Folhas|Acarajé:Dendê",
+"Animais":"Cachorro:Fiel|Gato:Independente|Elefante:Memória|Girafa:Pescoço|Leão:Rei|Tubarão:Oceano|Pinguim:Gelo|Macaco:Banana|Cobra:Veneno|Coruja:Noite|Papagaio:Fala|Tartaruga:Lenta|Canguru:Austrália|Vaca:Fazenda|Cavalo:Corrida|Golfinho:Inteligente|Abelha:Mel|Formiga:Trabalho|Jacaré:Pântano|Urso:Hibernação|Zebra:Listras|Polvo:Tentáculos|Borboleta:Casulo|Camaleão:Cor|Morcego:Caverna|Capivara:Rio",
+"Esportes":"Futebol:Torcida|Vôlei:Rede|Basquete:Cesta|Tênis:Raquete|Natação:Piscina|Surfe:Onda|Skate:Rampa|Boxe:Luvas|Judô:Faixa|Fórmula 1:Velocidade|Ciclismo:Pedal|Golfe:Buraco|Xadrez:Estratégia|Atletismo:Pista|Futevôlei:Praia|Handebol:Quadra|Ginástica:Flexibilidade|Escalada:Altura|Esgrima:Espada|Beisebol:Taco|Hipismo:Cavalo|Capoeira:Berimbau|Patinação:Gelo|Pingue-pongue:Mesa",
+"Profissões":"Médico:Hospital|Professor:Sala|Bombeiro:Fogo|Policial:Viatura|Piloto:Avião|Chef:Cozinha|Dentista:Sorriso|Advogado:Tribunal|Engenheiro:Projeto|Astronauta:Espaço|Programador:Código|Jornalista:Notícia|Padeiro:Madrugada|Veterinário:Bichos|Cabeleireiro:Tesoura|Arquiteto:Planta|Fotógrafo:Câmera|Mecânico:Oficina|Garçom:Bandeja|Carteiro:Entrega|Ator:Palco|Juiz:Martelo|Eletricista:Fio|Salva-vidas:Praia|Agricultor:Colheita",
+"Países":"Brasil:Samba|Argentina:Tango|Japão:Sol nascente|Itália:Bota|França:Torre|Estados Unidos:Hollywood|México:Pimenta|China:Muralha|Egito:Pirâmides|Austrália:Canguru|Canadá:Bordo|Alemanha:Cerveja|Portugal:Bacalhau|Índia:Especiarias|Rússia:Frio|Grécia:Mitologia|Inglaterra:Chá|Espanha:Flamenco|Holanda:Bicicleta|Suíça:Relógio|Peru:Andes|Chile:Vinho|Coreia do Sul:K-pop|Marrocos:Deserto|Irlanda:Trevo|Noruega:Aurora",
+"Cidades":"Rio de Janeiro:Carnaval|São Paulo:Trânsito|Salvador:Axé|Paris:Romance|Nova York:Arranha-céu|Londres:Chuva|Roma:Império|Tóquio:Neon|Barcelona:Gaudí|Amsterdã:Canais|Veneza:Gôndola|Dubai:Luxo|Las Vegas:Cassino|Praga:Ponte|Lisboa:Bonde|Buenos Aires:Doce de leite|Cancún:Caribe|Florianópolis:Ilha|Gramado:Chocolate|Fernando de Noronha:Mergulho|Berlim:Muro|Atenas:Deuses|Cairo:Deserto|Brasília:Planejada|Manaus:Floresta",
+"Casa":"Geladeira:Frio|Sofá:Sala|Televisão:Controle|Cama:Sono|Micro-ondas:Esquentar|Espelho:Reflexo|Vassoura:Chão|Travesseiro:Pena|Chuveiro:Água|Abajur:Luz|Ventilador:Vento|Liquidificador:Suco|Guarda-roupa:Cabide|Escova de dentes:Pia|Panela:Fogão|Relógio:Tempo|Tapete:Pés|Cortina:Janela|Máquina de lavar:Roupa|Ferro de passar:Amassado|Controle remoto:Pilha|Cadeira:Sentar|Lâmpada:Ideia|Torradeira:Pão|Aspirador:Poeira",
+"Filmes":"Titanic:Navio|Toy Story:Brinquedos|O Rei Leão:Savana|Harry Potter:Magia|Star Wars:Galáxia|Vingadores:Heróis|Shrek:Pântano|Procurando Nemo:Peixe|Jurassic Park:Dinossauros|Matrix:Simulação|O Poderoso Chefão:Máfia|Tropa de Elite:Caveira|Cidade de Deus:Fotografia|Frozen:Gelo|Up:Balões|Viva - A Vida é uma Festa:Família|Homem-Aranha:Teia|Batman:Morcego|Interestelar:Espaço|De Volta para o Futuro:Tempo|Piratas do Caribe:Tesouro|Barbie:Rosa|Divertida Mente:Emoções|Tubarão:Mar|Central do Brasil:Carta",
+"Lugares":"Praia:Areia|Hospital:Maca|Escola:Recreio|Aeroporto:Embarque|Cinema:Escuro|Supermercado:Carrinho|Academia:Músculo|Biblioteca:Silêncio|Zoológico:Jaulas|Shopping:Vitrines|Museu:Arte|Restaurante:Cardápio|Parque de diversões:Montanha-russa|Estádio:Arquibancada|Farmácia:Remédio|Padaria:Café|Banco:Fila|Circo:Palhaço|Camping:Barraca|Montanha:Trilha|Deserto:Calor|Balada:Música|Posto de gasolina:Carro|Igreja:Sino|Cemitério:Silêncio",
+"Transportes":"Avião:Asas|Navio:Porto|Trem:Trilhos|Metrô:Subterrâneo|Bicicleta:Pedal|Moto:Capacete|Ônibus:Ponto|Helicóptero:Hélice|Patinete:Calçada|Submarino:Profundo|Foguete:Lançamento|Balão:Ar quente|Táxi:Amarelo|Caminhão:Carga|Ambulância:Sirene|Canoa:Remo|Teleférico:Cabo|Jet ski:Mar|Trator:Fazenda|Carroça:Cavalo|Limusine:Luxo|Iate:Rico|Zepelim:Antigo",
+"Música":"Violão:Cordas|Piano:Teclas|Bateria:Baquetas|Guitarra:Rock|Flauta:Sopro|Violino:Arco|Saxofone:Jazz|Pandeiro:Samba|Sanfona:Forró|Trompete:Fanfarra|Harpa:Anjo|Ukulele:Havaí|Cavaquinho:Pagode|Triângulo:São João|Berimbau:Capoeira|Microfone:Voz|Teclado:Elétrico|Tambor:Ritmo|Gaita:Blues|Contrabaixo:Grave",
+"Brasil":"Carnaval:Fantasia|Caipirinha:Limão|Havaianas:Chinelo|Novela:Capítulo|Festa Junina:Quadrilha|Saci:Lenda|Cristo Redentor:Braços|Amazônia:Floresta|Pão de Açúcar:Bondinho|Guaraná:Refrigerante|Bossa Nova:Violão|Copa do Mundo:Hexa|Cuscuz:Milho|Pagode:Roda|Funk:Baile|Rede:Varanda|Chimarrão:Cuia|Pelourinho:Salvador|Cataratas do Iguaçu:Água|Pantanal:Onça|Forró:Sanfona|Bumba meu boi:Maranhão|Fusca:Antigo|Orelhão:Ficha",
+"Natal":"Papai Noel:Barba|Árvore de Natal:Enfeites|Presente:Laço|Rena:Nariz|Panetone:Frutas|Peru:Ceia|Pisca-pisca:Luzes|Neve:Branco|Meia:Lareira|Estrela:Topo|Presépio:Estábulo|Amigo secreto:Sorteio|Rabanada:Canela|Chester:Assado|Sino:Badalo|Duende:Fábrica|Guirlanda:Porta|Boneco de neve:Cenoura|Ano Novo:Fogos|Trenó:Voar",
+"Escola":"Lápis:Ponta|Borracha:Erro|Mochila:Costas|Caderno:Folhas|Recreio:Intervalo|Prova:Nota|Lousa:Giz|Diretor:Sala|Merenda:Fome|Uniforme:Camiseta|Formatura:Diploma|Calculadora:Números|Estojo:Zíper|Educação física:Quadra|Lição de casa:Tarde|Régua:Medida|Cola:Proibido|Excursão:Ônibus|Boletim:Bimestre|Tesoura:Corte"
+};
+const CATS=Object.entries(RAW).map(([n,s])=>({n,w:s.split('|').map(x=>{const[a,b]=x.split(':');return{w:a,h:b}})}));
+const CUSTOM='Minhas palavras';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem('imp_'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem('imp_'+k,JSON.stringify(v))}catch(e){}};
+
+const S=load('s',{p:4,i:1,hint:true,cat:true,sel:['Comidas'],names:[],custom:''});
+let tmpSel=[],used=new Set(),G=null,step=0,shown=false,revealed=false,view='setup';
+
+const maxImp=()=>Math.max(1,Math.floor((S.p-1)/2));
+const customWords=()=>S.custom.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.split(/\s+-\s+|:/);return{w:m[0].trim(),h:(m[1]||'').trim()}}).filter(x=>x.w);
+const allCats=()=>{const c=[...CATS];const cw=customWords();if(cw.length)c.push({n:CUSTOM,w:cw});return c};
+const countOf=sel=>allCats().filter(c=>sel.includes(c.n)).reduce((a,c)=>a+c.w.length,0);
+const nameOf=i=>(S.names[i]||'').trim()||'Jogador '+(i+1);
+
+function show(v){view=v;for(const s of ['setup','cats','reveal','play'])$(s).classList.toggle('hidden',s!==v);window.scrollTo(0,0);foot()}
+
+function foot(){
+  const m=$('mainBtn'),s=$('subBtn');
+  s.classList.add('hidden');$('mainBtn').parentElement.parentElement.classList.remove('hidden');
+  if(view==='setup'){m.textContent='▶  Começar jogo'}
+  else if(view==='cats'){$('mainBtn').parentElement.parentElement.classList.add('hidden')}
+  else if(view==='reveal'){m.textContent=shown?(step<S.p-1?'Esconder e passar adiante':'Esconder e começar'):'Toque na carta para ver'}
+  else if(view==='play'){m.textContent=revealed?'Nova partida':'Revelar o impostor';s.classList.remove('hidden');s.textContent=revealed?'Ajustes':'Ajustes (encerra a partida)'}
+  m.disabled=view==='reveal'&&!shown;m.style.opacity=m.disabled?.5:1;
+}
+
+function renderSetup(){
+  S.i=Math.min(S.i,maxImp());
+  $('pVal').textContent=S.p;$('iVal').textContent=S.i;$('iMax').textContent='Máx. '+maxImp();
+  $('pMinus').disabled=S.p<=3;$('pPlus').disabled=S.p>=20;$('iMinus').disabled=S.i<=1;$('iPlus').disabled=S.i>=maxImp();
+  $('tHint').lastElementChild.classList.toggle('on',S.hint);$('tCat').lastElementChild.classList.toggle('on',S.cat);
+  const valid=S.sel.filter(n=>allCats().some(c=>c.n===n));
+  $('catSum').textContent=valid.length?(valid.length>3?valid.length+' categorias':valid.join(', ')):'Nenhuma selecionada';
+  $('catCount').textContent=countOf(valid)+' palavras';
+  const box=$('names');
+  if(box.children.length!==S.p){
+    box.innerHTML=Array.from({length:S.p},(_,i)=>`<input data-i="${i}" maxlength="16" placeholder="Jogador ${i+1}" value="${esc(S.names[i]||'')}">`).join('');
+  }
+  save('s',S);
+}
+
+function renderCats(){
+  const cs=allCats();
+  $('catList').innerHTML=cs.map(c=>`<button class="cat ${tmpSel.includes(c.n)?'on':''}" data-n="${esc(c.n)}"><span class="ci">${esc(c.n.slice(0,2).toUpperCase())}</span><span class="t"><b>${esc(c.n)}</b><small>${c.w.length} palavras · ex.: ${esc(c.w.slice(0,3).map(x=>x.w).join(', '))}</small></span><span class="chk"></span></button>`).join('');
+  $('sSel').textContent=tmpSel.length+(tmpSel.length===1?' selecionada':' selecionadas');
+  $('sWords').textContent=countOf(tmpSel)+' palavras';
+  $('selAll').textContent=tmpSel.length===cs.length?'Limpar seleção':'Selecionar todas';
+}
+
+function newGame(){
+  const pool=[];allCats().filter(c=>S.sel.includes(c.n)).forEach(c=>c.w.forEach(w=>pool.push({...w,c:c.n})));
+  if(!pool.length){openCats();return}
+  let free=pool.filter(x=>!used.has(x.c+x.w));if(!free.length){used.clear();free=pool}
+  const pick=free[Math.floor(Math.random()*free.length)];used.add(pick.c+pick.w);
+  const idx=[...Array(S.p).keys()].sort(()=>Math.random()-.5);
+  G={word:pick,imps:new Set(idx.slice(0,S.i)),first:Math.floor(Math.random()*S.p)};
+  step=0;shown=false;revealed=false;renderReveal();show('reveal');
+}
+
+function renderReveal(){
+  $('rNum').textContent=`Jogador ${step+1} de ${S.p}`;
+  $('rName').textContent=nameOf(step);
+  const c=$('rCard');c.classList.remove('imp');
+  if(!shown){
+    c.innerHTML=`<div class="cover"><svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.6"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Só ${esc(nameOf(step))} pode olhar<br><span style="color:var(--mute);font-weight:400;font-size:15px">Toque para revelar</span></div>`;
+  }else if(G.imps.has(step)){
+    c.classList.add('imp');
+    const h=S.hint&&G.word.h;
+    c.innerHTML=`<div class="lbl">Você é o</div><div class="word" style="color:#fca5a5">IMPOSTOR</div>${S.cat?`<span class="cat2">Categoria: ${esc(G.word.c)}</span>`:''}${h?`<div class="hint">Dica: <b>${esc(G.word.h)}</b></div>`:''}<div class="lbl" style="margin-top:18px">Disfarce e descubra a palavra</div>`;
+  }else{
+    c.innerHTML=`<div class="lbl">A palavra secreta é</div><div class="word">${esc(G.word.w)}</div><span class="cat2">${esc(G.word.c)}</span><div class="lbl" style="margin-top:18px">Não deixe ninguém ver</div>`;
+  }
+  $('rDots').innerHTML=Array.from({length:S.p},(_,i)=>`<i class="${i<step||(i===step&&shown)?'d':''}"></i>`).join('');
+  foot();
+}
+
+function renderPlay(){
+  $('first').textContent=nameOf(G.first);
+  const r=$('result');r.classList.toggle('hidden',!revealed);
+  if(revealed){
+    const names=[...G.imps].sort((a,b)=>a-b).map(nameOf);
+    r.innerHTML=`<div style="color:#fca5a5">${names.length>1?'Os impostores eram':'O impostor era'}</div><div class="imps">${esc(names.join(' e '))}</div><div class="w">Palavra: <b>${esc(G.word.w)}</b></div><div class="w">Dica: <b>${esc(G.word.h||'—')}</b> · ${esc(G.word.c)}</div>`;
+  }
+  foot();
+}
+
+function openCats(){tmpSel=[...S.sel];$('custom').value=S.custom;renderCats();show('cats')}
+
+$('pMinus').onclick=()=>{if(S.p>3){S.p--;renderSetup()}};
+$('pPlus').onclick=()=>{if(S.p<20){S.p++;renderSetup()}};
+$('iMinus').onclick=()=>{if(S.i>1){S.i--;renderSetup()}};
+$('iPlus').onclick=()=>{if(S.i<maxImp()){S.i++;renderSetup()}};
+$('tHint').onclick=()=>{S.hint=!S.hint;renderSetup()};
+$('tCat').onclick=()=>{S.cat=!S.cat;renderSetup()};
+$('names').addEventListener('input',e=>{const i=+e.target.dataset.i;S.names[i]=e.target.value;save('s',S)});
+$('openCats').onclick=openCats;
+$('catList').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;const n=b.dataset.n;tmpSel=tmpSel.includes(n)?tmpSel.filter(x=>x!==n):[...tmpSel,n];renderCats()});
+$('selAll').onclick=()=>{const cs=allCats().map(c=>c.n);tmpSel=tmpSel.length===cs.length?[]:cs;renderCats()};
+$('custom').addEventListener('input',()=>{const old=S.custom;S.custom=$('custom').value;const has=customWords().length;if(has&&!old.trim()&&!tmpSel.includes(CUSTOM))tmpSel.push(CUSTOM);if(!has)tmpSel=tmpSel.filter(x=>x!==CUSTOM);renderCats()});
+$('catBack').onclick=()=>{renderSetup();show('setup')};
+$('catSave').onclick=()=>{S.sel=tmpSel.length?tmpSel:['Comidas'];save('s',S);renderSetup();show('setup')};
+$('rCard').onclick=()=>{if(!shown){shown=true;renderReveal()}};
+$('mainBtn').onclick=()=>{
+  if(view==='setup')newGame();
+  else if(view==='reveal'&&shown){if(step<S.p-1){step++;shown=false;renderReveal()}else{renderPlay();show('play')}}
+  else if(view==='play'){if(!revealed){revealed=true;renderPlay()}else newGame()}
+};
+$('subBtn').onclick=()=>{renderSetup();show('setup')};
+
+// Botão voltar do Android: volta para os ajustes em vez de fechar o app
+window.androidBack=()=>{if(view==='setup')return false;if(view==='cats'){renderSetup();show('setup');return true}renderSetup();show('setup');return true};
+renderSetup();foot();
+}
+</script>
+</body>
+</html>
