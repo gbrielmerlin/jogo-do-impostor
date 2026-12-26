@@ -1,6 +1,6 @@
 # Jogo do Impostor
 
-Jogo de dedução social em português para jogar com amigos passando um único celular Android. Todos recebem a mesma palavra secreta, menos o impostor, que recebe só uma dica.
+Jogo de dedução social em português e inglês (seletor PT/EN na tela inicial) para jogar com amigos passando um único celular Android. Todos recebem a mesma palavra secreta, menos o impostor, que precisa descobrir qual é.
 
 ## Instalar
 

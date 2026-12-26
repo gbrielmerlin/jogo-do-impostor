@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jogo do Impostor</title>
-<meta name="claude:search" content="Jogo do Impostor em português para jogar com amigos passando um único celular. Cada jogador vê a palavra secreta, menos o impostor, que precisa descobrir qual é. Tem várias categorias, nomes dos jogadores e revelação no final, em tema escuro com roxo. Parecido com Spyfall e jogos de dedução social.">
+<meta name="claude:search" content="Jogo do Impostor em português e inglês para jogar com amigos passando um único celular. Cada jogador vê a palavra secreta, menos o impostor, que precisa descobrir qual é. Tem seletor de idioma, várias categorias, nomes dos jogadores e revelação no final, em tema escuro com roxo. Parecido com Spyfall e jogos de dedução social (Impostor game).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -46,42 +46,46 @@ h2{font-size:18px;margin:26px 0 12px;font-weight:600}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
 .sw.on{background:var(--pur)}.sw.on::after{left:25px}
 .names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.lang{display:flex;justify-content:flex-end;gap:6px}
+.lang button{min-width:52px;height:44px;border-radius:22px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--mute)}
+.lang button.on{background:var(--pur);border-color:var(--pur);color:#fff}
 .names input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 </style>
 <section id="setup" class="wrap">
+  <div class="lang" role="group" aria-label="Idioma / Language"><button id="lPt" lang="pt">PT</button><button id="lEn" lang="en">EN</button></div>
   <div class="hero">
     <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#1f2a4a"/><path d="M22 50c0-16 12-28 26-28s26 12 26 28v22c-4-4-8-4-13 0-4-4-9-4-13 0-4-4-9-4-13 0-5-4-9-4-13 0z" fill="#8b5cf6"/><ellipse cx="38" cy="48" rx="7" ry="5" fill="#fff"/><ellipse cx="58" cy="48" rx="7" ry="5" fill="#fff"/><circle cx="40" cy="48" r="3" fill="#0e0f1a"/><circle cx="60" cy="48" r="3" fill="#0e0f1a"/><path d="M30 38l14 5M66 38l-14 5" stroke="#0e0f1a" stroke-width="4" stroke-linecap="round"/></svg>
   </div>
   <h1>Impostor</h1>
-  <p class="sub">Todos recebem a mesma palavra. Menos um.</p>
+  <p class="sub" data-t="tagline">Todos recebem a mesma palavra. Menos um.</p>
 
   <div class="steps">
     <div class="step on">
       <div class="ico" style="background:var(--pur)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><circle cx="9" cy="8" r="4"/><circle cx="17" cy="9" r="3"/><path d="M1 20c0-4 4-6 8-6s8 2 8 6zM17 14c3 0 6 2 6 5h-5c0-2-.4-3.6-1-5z"/></svg></div>
-      <p>Jogadores</p>
-      <div class="ctr"><button id="pMinus" aria-label="Menos jogadores">−</button><b id="pVal">4</b><button id="pPlus" aria-label="Mais jogadores">+</button></div>
+      <p data-t="players">Jogadores</p>
+      <div class="ctr"><button id="pMinus" data-ta="pMinus" aria-label="Menos jogadores">−</button><b id="pVal">4</b><button id="pPlus" data-ta="pPlus" aria-label="Mais jogadores">+</button></div>
     </div>
     <div class="step">
       <div class="ico" style="background:var(--red)"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="#fff"/><circle cx="12" cy="12" r="4" fill="#ef4444"/><circle cx="12" cy="12" r="2" fill="#fff"/></svg></div>
-      <p>Impostores</p>
-      <div class="ctr"><button id="iMinus" aria-label="Menos impostores">−</button><b id="iVal">1</b><button id="iPlus" aria-label="Mais impostores">+</button></div>
+      <p data-t="imps">Impostores</p>
+      <div class="ctr"><button id="iMinus" data-ta="iMinus" aria-label="Menos impostores">−</button><b id="iVal">1</b><button id="iPlus" data-ta="iPlus" aria-label="Mais impostores">+</button></div>
       <div class="max" id="iMax">Máx. 1</div>
     </div>
   </div>
 
-  <h2>Nomes dos jogadores</h2>
+  <h2 data-t="namesH">Nomes dos jogadores</h2>
   <div class="names" id="names"></div>
-  <p class="note" style="color:var(--mute);font-size:13px;margin:8px 2px 0">Na hora de ver a palavra, cada um toca no próprio nome.</p>
+  <p class="note" style="color:var(--mute);font-size:13px;margin:8px 2px 0" data-t="namesNote">Na hora de ver a palavra, cada um toca no próprio nome.</p>
 
-  <h2>Categorias</h2>
+  <h2 data-t="catsH">Categorias</h2>
   <button class="row" id="openCats">
     <span class="ico" style="background:var(--card2);margin:0;width:44px;height:44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="#a78bfa"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
     <span class="t"><b id="catSum">Comidas</b><span id="catCount">25 palavras</span></span>
     <span style="font-size:24px;color:var(--mute)">›</span>
   </button>
 
-  <h2>Opções</h2>
-  <button class="row" id="tCat"><span class="t"><b>Mostrar a categoria ao impostor</b><span>Ele sabe se é comida, lugar, animal…</span></span><span class="sw on"></span></button>
+  <h2 data-t="optsH">Opções</h2>
+  <button class="row" id="tCat"><span class="t"><b data-t="showCat">Mostrar a categoria ao impostor</b><span data-t="showCatSub">Ele sabe se é comida, lugar, animal…</span></span><span class="sw on"></span></button>
 
 </section>
 
@@ -105,13 +109,13 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:16px;color:var(--ink
 .note{color:var(--mute);font-size:13px;margin:6px 2px 0}
 </style>
 <section id="cats" class="wrap hidden">
-  <div class="top"><button class="back" id="catBack" aria-label="Voltar">‹</button><h1>Categorias</h1><button class="save" id="catSave">Salvar</button></div>
+  <div class="top"><button class="back" id="catBack" data-ta="back" aria-label="Voltar">‹</button><h1 data-t="catsH">Categorias</h1><button class="save" id="catSave" data-t="save">Salvar</button></div>
   <div class="stats"><span id="sSel">1 selecionada</span><span id="sWords">25 palavras</span></div>
   <button class="ghost" id="selAll" style="margin:0 0 14px">Selecionar todas</button>
   <div id="catList"></div>
-  <h2>Minhas palavras</h2>
-  <textarea id="custom" placeholder="Uma palavra por linha&#10;Ex.: Churrasco do Zé"></textarea>
-  <p class="note">Ficam salvas neste aparelho.</p>
+  <h2 data-t="myWords">Minhas palavras</h2>
+  <textarea id="custom" data-tp="customPh" placeholder="Uma palavra por linha&#10;Ex.: Churrasco do Zé"></textarea>
+  <p class="note" data-t="savedNote">Ficam salvas neste aparelho.</p>
 </section>
 
 <!-- ===== REVELAÇÃO ===== -->
@@ -139,17 +143,17 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:16px;color:var(--ink
 </style>
 <section id="reveal" class="wrap hidden">
   <div id="rGrid">
-    <h1>Quem vai ver?</h1>
-    <p class="sub">Toque no seu nome e pegue o celular sem ninguém olhar.</p>
+    <h1 data-t="whoSees">Quem vai ver?</h1>
+    <p class="sub" data-t="whoSub">Toque no seu nome e pegue o celular sem ninguém olhar.</p>
     <div class="prog"><i id="rProg"></i></div>
     <div class="num" id="rCount" style="color:var(--mute);font-size:14px;text-align:center"></div>
     <div class="grid" id="plist"></div>
   </div>
   <div id="rOne" class="pass hidden">
-    <div class="num">Celular com</div>
+    <div class="num" data-t="phoneWith">Celular com</div>
     <h1 id="rName">Jogador 1</h1>
-    <div class="card" id="rCard" role="button" tabindex="0" aria-label="Segure para ver sua palavra"></div>
-    <p class="sub" style="margin-top:14px" id="rTip">Segure o dedo no card. Ao soltar, a palavra some.</p>
+    <div class="card" id="rCard" role="button" tabindex="0" data-ta="cardAria" aria-label="Segure para ver sua palavra"></div>
+    <p class="sub" style="margin-top:14px" id="rTip" data-t="tip">Segure o dedo no card. Ao soltar, a palavra some.</p>
   </div>
 </section>
 
@@ -164,13 +168,13 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:16px;color:var(--ink
 .res .w b{font-size:22px}
 </style>
 <section id="play" class="wrap hidden">
-  <h1>Hora de discutir</h1>
-  <p class="sub">Cada um fala uma palavra ou frase sobre a palavra secreta. Depois, votem em quem acham que é o impostor.</p>
-  <div class="start"><div class="lbl" style="color:var(--mute)">Quem começa</div><div class="who" id="first">Ana</div><div style="color:var(--mute);font-size:14px">depois segue em sentido horário</div></div>
+  <h1 data-t="discuss">Hora de discutir</h1>
+  <p class="sub" data-t="discussSub">Cada um fala uma palavra ou frase sobre a palavra secreta. Depois, votem em quem acham que é o impostor.</p>
+  <div class="start"><div class="lbl" style="color:var(--mute)" data-t="whoStarts">Quem começa</div><div class="who" id="first">Ana</div><div style="color:var(--mute);font-size:14px" data-t="clockwise">depois segue em sentido horário</div></div>
   <ul class="tips">
-    <li>Não fale a palavra nem algo óbvio demais.</li>
-    <li>O impostor não sabe a palavra e tenta se misturar ouvindo os outros.</li>
-    <li>Se o impostor for descoberto, ainda pode chutar a palavra para vencer.</li>
+    <li data-t="tip1">Não fale a palavra nem algo óbvio demais.</li>
+    <li data-t="tip2">O impostor não sabe a palavra e tenta se misturar ouvindo os outros.</li>
+    <li data-t="tip3">Se o impostor for descoberto, ainda pode chutar a palavra para vencer.</li>
   </ul>
   <div id="result" class="res hidden"></div>
 </section>
@@ -182,79 +186,162 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:16px;color:var(--ink
 
 <script>
 {
-const RAW={
-"Comidas":"Pizza:Forno|Sushi:Arroz|Feijoada:Sábado|Hambúrguer:Lanche|Lasanha:Camadas|Coxinha:Festa|Pão de queijo:Minas|Brigadeiro:Aniversário|Churrasco:Domingo|Açaí:Roxo|Pastel:Feira|Sorvete:Verão|Pipoca:Cinema|Macarrão:Itália|Tapioca:Nordeste|Omelete:Ovo|Panqueca:Frigideira|Cachorro-quente:Salsicha|Strogonoff:Batata palha|Moqueca:Bahia|Esfiha:Árabe|Chocolate:Páscoa|Bolo de cenoura:Cobertura|Salada:Folhas|Acarajé:Dendê",
-"Animais":"Cachorro:Fiel|Gato:Independente|Elefante:Memória|Girafa:Pescoço|Leão:Rei|Tubarão:Oceano|Pinguim:Gelo|Macaco:Banana|Cobra:Veneno|Coruja:Noite|Papagaio:Fala|Tartaruga:Lenta|Canguru:Austrália|Vaca:Fazenda|Cavalo:Corrida|Golfinho:Inteligente|Abelha:Mel|Formiga:Trabalho|Jacaré:Pântano|Urso:Hibernação|Zebra:Listras|Polvo:Tentáculos|Borboleta:Casulo|Camaleão:Cor|Morcego:Caverna|Capivara:Rio",
-"Esportes":"Futebol:Torcida|Vôlei:Rede|Basquete:Cesta|Tênis:Raquete|Natação:Piscina|Surfe:Onda|Skate:Rampa|Boxe:Luvas|Judô:Faixa|Fórmula 1:Velocidade|Ciclismo:Pedal|Golfe:Buraco|Xadrez:Estratégia|Atletismo:Pista|Futevôlei:Praia|Handebol:Quadra|Ginástica:Flexibilidade|Escalada:Altura|Esgrima:Espada|Beisebol:Taco|Hipismo:Cavalo|Capoeira:Berimbau|Patinação:Gelo|Pingue-pongue:Mesa",
-"Profissões":"Médico:Hospital|Professor:Sala|Bombeiro:Fogo|Policial:Viatura|Piloto:Avião|Chef:Cozinha|Dentista:Sorriso|Advogado:Tribunal|Engenheiro:Projeto|Astronauta:Espaço|Programador:Código|Jornalista:Notícia|Padeiro:Madrugada|Veterinário:Bichos|Cabeleireiro:Tesoura|Arquiteto:Planta|Fotógrafo:Câmera|Mecânico:Oficina|Garçom:Bandeja|Carteiro:Entrega|Ator:Palco|Juiz:Martelo|Eletricista:Fio|Salva-vidas:Praia|Agricultor:Colheita",
-"Países":"Brasil:Samba|Argentina:Tango|Japão:Sol nascente|Itália:Bota|França:Torre|Estados Unidos:Hollywood|México:Pimenta|China:Muralha|Egito:Pirâmides|Austrália:Canguru|Canadá:Bordo|Alemanha:Cerveja|Portugal:Bacalhau|Índia:Especiarias|Rússia:Frio|Grécia:Mitologia|Inglaterra:Chá|Espanha:Flamenco|Holanda:Bicicleta|Suíça:Relógio|Peru:Andes|Chile:Vinho|Coreia do Sul:K-pop|Marrocos:Deserto|Irlanda:Trevo|Noruega:Aurora",
-"Cidades":"Rio de Janeiro:Carnaval|São Paulo:Trânsito|Salvador:Axé|Paris:Romance|Nova York:Arranha-céu|Londres:Chuva|Roma:Império|Tóquio:Neon|Barcelona:Gaudí|Amsterdã:Canais|Veneza:Gôndola|Dubai:Luxo|Las Vegas:Cassino|Praga:Ponte|Lisboa:Bonde|Buenos Aires:Doce de leite|Cancún:Caribe|Florianópolis:Ilha|Gramado:Chocolate|Fernando de Noronha:Mergulho|Berlim:Muro|Atenas:Deuses|Cairo:Deserto|Brasília:Planejada|Manaus:Floresta",
-"Casa":"Geladeira:Frio|Sofá:Sala|Televisão:Controle|Cama:Sono|Micro-ondas:Esquentar|Espelho:Reflexo|Vassoura:Chão|Travesseiro:Pena|Chuveiro:Água|Abajur:Luz|Ventilador:Vento|Liquidificador:Suco|Guarda-roupa:Cabide|Escova de dentes:Pia|Panela:Fogão|Relógio:Tempo|Tapete:Pés|Cortina:Janela|Máquina de lavar:Roupa|Ferro de passar:Amassado|Controle remoto:Pilha|Cadeira:Sentar|Lâmpada:Ideia|Torradeira:Pão|Aspirador:Poeira",
-"Filmes":"Titanic:Navio|Toy Story:Brinquedos|O Rei Leão:Savana|Harry Potter:Magia|Star Wars:Galáxia|Vingadores:Heróis|Shrek:Pântano|Procurando Nemo:Peixe|Jurassic Park:Dinossauros|Matrix:Simulação|O Poderoso Chefão:Máfia|Tropa de Elite:Caveira|Cidade de Deus:Fotografia|Frozen:Gelo|Up:Balões|Viva - A Vida é uma Festa:Família|Homem-Aranha:Teia|Batman:Morcego|Interestelar:Espaço|De Volta para o Futuro:Tempo|Piratas do Caribe:Tesouro|Barbie:Rosa|Divertida Mente:Emoções|Tubarão:Mar|Central do Brasil:Carta",
-"Lugares":"Praia:Areia|Hospital:Maca|Escola:Recreio|Aeroporto:Embarque|Cinema:Escuro|Supermercado:Carrinho|Academia:Músculo|Biblioteca:Silêncio|Zoológico:Jaulas|Shopping:Vitrines|Museu:Arte|Restaurante:Cardápio|Parque de diversões:Montanha-russa|Estádio:Arquibancada|Farmácia:Remédio|Padaria:Café|Banco:Fila|Circo:Palhaço|Camping:Barraca|Montanha:Trilha|Deserto:Calor|Balada:Música|Posto de gasolina:Carro|Igreja:Sino|Cemitério:Silêncio",
-"Transportes":"Avião:Asas|Navio:Porto|Trem:Trilhos|Metrô:Subterrâneo|Bicicleta:Pedal|Moto:Capacete|Ônibus:Ponto|Helicóptero:Hélice|Patinete:Calçada|Submarino:Profundo|Foguete:Lançamento|Balão:Ar quente|Táxi:Amarelo|Caminhão:Carga|Ambulância:Sirene|Canoa:Remo|Teleférico:Cabo|Jet ski:Mar|Trator:Fazenda|Carroça:Cavalo|Limusine:Luxo|Iate:Rico|Zepelim:Antigo",
-"Música":"Violão:Cordas|Piano:Teclas|Bateria:Baquetas|Guitarra:Rock|Flauta:Sopro|Violino:Arco|Saxofone:Jazz|Pandeiro:Samba|Sanfona:Forró|Trompete:Fanfarra|Harpa:Anjo|Ukulele:Havaí|Cavaquinho:Pagode|Triângulo:São João|Berimbau:Capoeira|Microfone:Voz|Teclado:Elétrico|Tambor:Ritmo|Gaita:Blues|Contrabaixo:Grave",
-"Brasil":"Carnaval:Fantasia|Caipirinha:Limão|Havaianas:Chinelo|Novela:Capítulo|Festa Junina:Quadrilha|Saci:Lenda|Cristo Redentor:Braços|Amazônia:Floresta|Pão de Açúcar:Bondinho|Guaraná:Refrigerante|Bossa Nova:Violão|Copa do Mundo:Hexa|Cuscuz:Milho|Pagode:Roda|Funk:Baile|Rede:Varanda|Chimarrão:Cuia|Pelourinho:Salvador|Cataratas do Iguaçu:Água|Pantanal:Onça|Forró:Sanfona|Bumba meu boi:Maranhão|Fusca:Antigo|Orelhão:Ficha",
-"Natal":"Papai Noel:Barba|Árvore de Natal:Enfeites|Presente:Laço|Rena:Nariz|Panetone:Frutas|Peru:Ceia|Pisca-pisca:Luzes|Neve:Branco|Meia:Lareira|Estrela:Topo|Presépio:Estábulo|Amigo secreto:Sorteio|Rabanada:Canela|Chester:Assado|Sino:Badalo|Duende:Fábrica|Guirlanda:Porta|Boneco de neve:Cenoura|Ano Novo:Fogos|Trenó:Voar",
-"Escola":"Lápis:Ponta|Borracha:Erro|Mochila:Costas|Caderno:Folhas|Recreio:Intervalo|Prova:Nota|Lousa:Giz|Diretor:Sala|Merenda:Fome|Uniforme:Camiseta|Formatura:Diploma|Calculadora:Números|Estojo:Zíper|Educação física:Quadra|Lição de casa:Tarde|Régua:Medida|Cola:Proibido|Excursão:Ônibus|Boletim:Bimestre|Tesoura:Corte"
+// Categorias: id fixo, nome e palavras em cada idioma
+const DATA=[
+{id:'food',pt:'Comidas',en:'Food',
+ wpt:'Pizza|Sushi|Feijoada|Hambúrguer|Lasanha|Coxinha|Pão de queijo|Brigadeiro|Churrasco|Açaí|Pastel|Sorvete|Pipoca|Macarrão|Tapioca|Omelete|Panqueca|Cachorro-quente|Strogonoff|Moqueca|Esfiha|Chocolate|Bolo de cenoura|Salada|Acarajé',
+ wen:'Pizza|Sushi|Hamburger|Lasagna|Tacos|Pancakes|Hot dog|Ice cream|Popcorn|Spaghetti|Fried chicken|French fries|Burrito|Donut|Omelette|Salad|Chocolate|Cheesecake|Barbecue|Sandwich|Croissant|Ramen|Curry|Brownie|Cheese bread'},
+{id:'animals',pt:'Animais',en:'Animals',
+ wpt:'Cachorro|Gato|Elefante|Girafa|Leão|Tubarão|Pinguim|Macaco|Cobra|Coruja|Papagaio|Tartaruga|Canguru|Vaca|Cavalo|Golfinho|Abelha|Formiga|Jacaré|Urso|Zebra|Polvo|Borboleta|Camaleão|Morcego|Capivara',
+ wen:'Dog|Cat|Elephant|Giraffe|Lion|Shark|Penguin|Monkey|Snake|Owl|Parrot|Turtle|Kangaroo|Cow|Horse|Dolphin|Bee|Ant|Alligator|Bear|Zebra|Octopus|Butterfly|Chameleon|Bat|Capybara'},
+{id:'sports',pt:'Esportes',en:'Sports',
+ wpt:'Futebol|Vôlei|Basquete|Tênis|Natação|Surfe|Skate|Boxe|Judô|Fórmula 1|Ciclismo|Golfe|Xadrez|Atletismo|Futevôlei|Handebol|Ginástica|Escalada|Esgrima|Beisebol|Hipismo|Capoeira|Patinação|Pingue-pongue',
+ wen:'Soccer|Volleyball|Basketball|Tennis|Swimming|Surfing|Skateboarding|Boxing|Judo|Formula 1|Cycling|Golf|Chess|Track and field|Footvolley|Handball|Gymnastics|Rock climbing|Fencing|Baseball|Horse riding|Capoeira|Ice skating|Ping-pong'},
+{id:'jobs',pt:'Profissões',en:'Jobs',
+ wpt:'Médico|Professor|Bombeiro|Policial|Piloto|Chef|Dentista|Advogado|Engenheiro|Astronauta|Programador|Jornalista|Padeiro|Veterinário|Cabeleireiro|Arquiteto|Fotógrafo|Mecânico|Garçom|Carteiro|Ator|Juiz|Eletricista|Salva-vidas|Agricultor',
+ wen:'Doctor|Teacher|Firefighter|Police officer|Pilot|Chef|Dentist|Lawyer|Engineer|Astronaut|Programmer|Journalist|Baker|Veterinarian|Hairdresser|Architect|Photographer|Mechanic|Waiter|Mail carrier|Actor|Judge|Electrician|Lifeguard|Farmer'},
+{id:'countries',pt:'Países',en:'Countries',
+ wpt:'Brasil|Argentina|Japão|Itália|França|Estados Unidos|México|China|Egito|Austrália|Canadá|Alemanha|Portugal|Índia|Rússia|Grécia|Inglaterra|Espanha|Holanda|Suíça|Peru|Chile|Coreia do Sul|Marrocos|Irlanda|Noruega',
+ wen:'Brazil|Argentina|Japan|Italy|France|United States|Mexico|China|Egypt|Australia|Canada|Germany|Portugal|India|Russia|Greece|England|Spain|Netherlands|Switzerland|Peru|Chile|South Korea|Morocco|Ireland|Norway'},
+{id:'cities',pt:'Cidades',en:'Cities',
+ wpt:'Rio de Janeiro|São Paulo|Salvador|Paris|Nova York|Londres|Roma|Tóquio|Barcelona|Amsterdã|Veneza|Dubai|Las Vegas|Praga|Lisboa|Buenos Aires|Cancún|Florianópolis|Gramado|Fernando de Noronha|Berlim|Atenas|Cairo|Brasília|Manaus',
+ wen:'Rio de Janeiro|São Paulo|Salvador|Paris|New York|London|Rome|Tokyo|Barcelona|Amsterdam|Venice|Dubai|Las Vegas|Prague|Lisbon|Buenos Aires|Cancún|Sydney|Los Angeles|Miami|Berlin|Athens|Cairo|Toronto|Hong Kong'},
+{id:'home',pt:'Casa',en:'Home',
+ wpt:'Geladeira|Sofá|Televisão|Cama|Micro-ondas|Espelho|Vassoura|Travesseiro|Chuveiro|Abajur|Ventilador|Liquidificador|Guarda-roupa|Escova de dentes|Panela|Relógio|Tapete|Cortina|Máquina de lavar|Ferro de passar|Controle remoto|Cadeira|Lâmpada|Torradeira|Aspirador',
+ wen:'Fridge|Couch|Television|Bed|Microwave|Mirror|Broom|Pillow|Shower|Lamp|Fan|Blender|Wardrobe|Toothbrush|Pan|Clock|Rug|Curtain|Washing machine|Iron|Remote control|Chair|Light bulb|Toaster|Vacuum cleaner'},
+{id:'movies',pt:'Filmes',en:'Movies',
+ wpt:'Titanic|Toy Story|O Rei Leão|Harry Potter|Star Wars|Vingadores|Shrek|Procurando Nemo|Jurassic Park|Matrix|O Poderoso Chefão|Tropa de Elite|Cidade de Deus|Frozen|Up|Viva - A Vida é uma Festa|Homem-Aranha|Batman|Interestelar|De Volta para o Futuro|Piratas do Caribe|Barbie|Divertida Mente|Tubarão|Central do Brasil',
+ wen:'Titanic|Toy Story|The Lion King|Harry Potter|Star Wars|The Avengers|Shrek|Finding Nemo|Jurassic Park|The Matrix|The Godfather|Home Alone|Forrest Gump|Frozen|Up|Coco|Spider-Man|Batman|Interstellar|Back to the Future|Pirates of the Caribbean|Barbie|Inside Out|Jaws|E.T.'},
+{id:'places',pt:'Lugares',en:'Places',
+ wpt:'Praia|Hospital|Escola|Aeroporto|Cinema|Supermercado|Academia|Biblioteca|Zoológico|Shopping|Museu|Restaurante|Parque de diversões|Estádio|Farmácia|Padaria|Banco|Circo|Camping|Montanha|Deserto|Balada|Posto de gasolina|Igreja|Cemitério',
+ wen:'Beach|Hospital|School|Airport|Movie theater|Supermarket|Gym|Library|Zoo|Mall|Museum|Restaurant|Amusement park|Stadium|Pharmacy|Bakery|Bank|Circus|Campsite|Mountain|Desert|Nightclub|Gas station|Church|Cemetery'},
+{id:'transport',pt:'Transportes',en:'Transportation',
+ wpt:'Avião|Navio|Trem|Metrô|Bicicleta|Moto|Ônibus|Helicóptero|Patinete|Submarino|Foguete|Balão|Táxi|Caminhão|Ambulância|Canoa|Teleférico|Jet ski|Trator|Carroça|Limusine|Iate|Zepelim',
+ wen:'Airplane|Ship|Train|Subway|Bicycle|Motorcycle|Bus|Helicopter|Scooter|Submarine|Rocket|Hot air balloon|Taxi|Truck|Ambulance|Canoe|Cable car|Jet ski|Tractor|Horse cart|Limousine|Yacht|Zeppelin'},
+{id:'music',pt:'Música',en:'Music',
+ wpt:'Violão|Piano|Bateria|Guitarra|Flauta|Violino|Saxofone|Pandeiro|Sanfona|Trompete|Harpa|Ukulele|Cavaquinho|Triângulo|Berimbau|Microfone|Teclado|Tambor|Gaita|Contrabaixo',
+ wen:'Acoustic guitar|Piano|Drums|Electric guitar|Flute|Violin|Saxophone|Tambourine|Accordion|Trumpet|Harp|Ukulele|Banjo|Triangle|Cello|Microphone|Keyboard|Bongos|Harmonica|Double bass'},
+{id:'brazil',pt:'Brasil',en:'Brazil',
+ wpt:'Carnaval|Caipirinha|Havaianas|Novela|Festa Junina|Saci|Cristo Redentor|Amazônia|Pão de Açúcar|Guaraná|Bossa Nova|Copa do Mundo|Cuscuz|Pagode|Funk|Rede|Chimarrão|Pelourinho|Cataratas do Iguaçu|Pantanal|Forró|Bumba meu boi|Fusca|Orelhão',
+ wen:'Carnival|Caipirinha|Havaianas|Soap opera|Festa Junina|Samba|Christ the Redeemer|Amazon rainforest|Sugarloaf Mountain|Guaraná|Bossa nova|World Cup|Açaí|Pagode|Baile funk|Hammock|Copacabana|Pelé|Iguaçu Falls|Pantanal|Forró|Feijoada|VW Beetle|Payphone'},
+{id:'christmas',pt:'Natal',en:'Christmas',
+ wpt:'Papai Noel|Árvore de Natal|Presente|Rena|Panetone|Peru|Pisca-pisca|Neve|Meia|Estrela|Presépio|Amigo secreto|Rabanada|Chester|Sino|Duende|Guirlanda|Boneco de neve|Ano Novo|Trenó',
+ wen:'Santa Claus|Christmas tree|Gift|Reindeer|Panettone|Turkey|Fairy lights|Snow|Stocking|Star|Nativity scene|Secret Santa|Gingerbread|Eggnog|Bell|Elf|Wreath|Snowman|New Year\'s Eve|Sleigh'},
+{id:'school',pt:'Escola',en:'School',
+ wpt:'Lápis|Borracha|Mochila|Caderno|Recreio|Prova|Lousa|Diretor|Merenda|Uniforme|Formatura|Calculadora|Estojo|Educação física|Lição de casa|Régua|Cola|Excursão|Boletim|Tesoura',
+ wen:'Pencil|Eraser|Backpack|Notebook|Recess|Exam|Blackboard|Principal|Lunch break|Uniform|Graduation|Calculator|Pencil case|PE class|Homework|Ruler|Cheat sheet|Field trip|Report card|Scissors'}
+];
+
+// Textos da interface
+const T={
+pt:{tagline:'Todos recebem a mesma palavra. Menos um.',players:'Jogadores',imps:'Impostores',max:n=>'Máx. '+n,
+ pMinus:'Menos jogadores',pPlus:'Mais jogadores',iMinus:'Menos impostores',iPlus:'Mais impostores',
+ namesH:'Nomes dos jogadores',namesNote:'Na hora de ver a palavra, cada um toca no próprio nome.',player:n=>'Jogador '+n,
+ catsH:'Categorias',optsH:'Opções',showCat:'Mostrar a categoria ao impostor',showCatSub:'Ele sabe se é comida, lugar, animal…',
+ none:'Nenhuma selecionada',nCats:n=>n+' categorias',nWords:n=>n+' palavras',eg:'ex.:',
+ back:'Voltar',save:'Salvar',nSel:n=>n+(n===1?' selecionada':' selecionadas'),selAll:'Selecionar todas',clear:'Limpar seleção',
+ myWords:'Minhas palavras',customPh:'Uma palavra por linha\nEx.: Churrasco do Zé',savedNote:'Ficam salvas neste aparelho e valem nos dois idiomas.',
+ whoSees:'Quem vai ver?',whoSub:'Toque no seu nome e pegue o celular sem ninguém olhar.',seenCount:(a,b)=>`${a} de ${b} já viram`,
+ seen:'✓ já viu',tapSee:'toque para ver',phoneWith:'Celular com',cardAria:'Segure para ver sua palavra',tip:'Segure o dedo no card. Ao soltar, a palavra some.',
+ hold:'Segure para ver',onlyX:n=>`Só ${n} pode olhar`,youAre:'Você é o',cat:'Categoria',blend:'Disfarce e descubra a palavra',
+ secret:'A palavra secreta é',noPeek:'Não deixe ninguém ver',
+ discuss:'Hora de discutir',discussSub:'Cada um fala uma palavra ou frase sobre a palavra secreta. Depois, votem em quem acham que é o impostor.',
+ whoStarts:'Quem começa',clockwise:'depois segue em sentido horário',
+ tip1:'Não fale a palavra nem algo óbvio demais.',tip2:'O impostor não sabe a palavra e tenta se misturar ouvindo os outros.',tip3:'Se o impostor for descoberto, ainda pode chutar a palavra para vencer.',
+ impWas:'O impostor era',impsWere:'Os impostores eram',and:' e ',word:'Palavra',
+ start:'▶  Começar jogo',left:n=>`Faltam ${n} ${n>1?'jogadores':'jogador'}`,allSeen:'Todos viram — começar',ready:'Pronto, passar o celular',holdCard:'Segure o card para ver',
+ notMe:'Não sou eu — voltar',revealImp:'Revelar o impostor',newRound:'Nova partida',settings:'Ajustes',settingsEnd:'Ajustes (encerra a partida)'},
+en:{tagline:'Everyone gets the same word. Except one.',players:'Players',imps:'Impostors',max:n=>'Max '+n,
+ pMinus:'Fewer players',pPlus:'More players',iMinus:'Fewer impostors',iPlus:'More impostors',
+ namesH:'Player names',namesNote:'When it\'s time to see the word, each player taps their own name.',player:n=>'Player '+n,
+ catsH:'Categories',optsH:'Options',showCat:'Show the category to the impostor',showCatSub:'They know if it\'s food, a place, an animal…',
+ none:'None selected',nCats:n=>n+' categories',nWords:n=>n+' words',eg:'e.g.',
+ back:'Back',save:'Save',nSel:n=>n+' selected',selAll:'Select all',clear:'Clear selection',
+ myWords:'My words',customPh:'One word per line\nE.g.: Grandma\'s lasagna',savedNote:'Saved on this device and used in both languages.',
+ whoSees:'Who\'s looking?',whoSub:'Tap your name and take the phone without anyone peeking.',seenCount:(a,b)=>`${a} of ${b} have looked`,
+ seen:'✓ seen',tapSee:'tap to see',phoneWith:'Phone goes to',cardAria:'Hold to see your word',tip:'Hold your finger on the card. Let go and the word disappears.',
+ hold:'Hold to see',onlyX:n=>`Only ${n} can look`,youAre:'You are the',cat:'Category',blend:'Blend in and figure out the word',
+ secret:'The secret word is',noPeek:'Don\'t let anyone see',
+ discuss:'Time to discuss',discussSub:'Each player says a word or phrase about the secret word. Then vote on who you think the impostor is.',
+ whoStarts:'Who starts',clockwise:'then go clockwise',
+ tip1:'Don\'t say the word or anything too obvious.',tip2:'The impostor doesn\'t know the word and tries to blend in by listening to the others.',tip3:'If the impostor gets caught, they can still guess the word to win.',
+ impWas:'The impostor was',impsWere:'The impostors were',and:' and ',word:'Word',
+ start:'▶  Start game',left:n=>`${n} ${n>1?'players':'player'} left`,allSeen:'Everyone has looked — start',ready:'Done, pass the phone',holdCard:'Hold the card to see',
+ notMe:'Not me — go back',revealImp:'Reveal the impostor',newRound:'New round',settings:'Settings',settingsEnd:'Settings (ends the round)'}
 };
-const CATS=Object.entries(RAW).map(([n,s])=>({n,w:s.split('|').map(x=>{const[a,b]=x.split(':');return{w:a,h:b}})}));
-const CUSTOM='Minhas palavras';
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{const v=localStorage.getItem('imp_'+k);return v?JSON.parse(v):d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem('imp_'+k,JSON.stringify(v))}catch(e){}};
 
-const S=load('s',{p:4,i:1,hint:true,cat:true,sel:['Comidas'],names:[],custom:''});
+const guessLang=()=>{try{return (navigator.language||'pt').toLowerCase().startsWith('pt')?'pt':'en'}catch(e){return 'pt'}};
+const S=Object.assign({p:4,i:1,cat:true,sel:['food'],names:[],custom:''},load('s',{}));
+if(!S.lang)S.lang=guessLang();
+// Converte seleções antigas (salvas pelo nome em português) para os ids
+{const old={'Minhas palavras':'custom'};DATA.forEach(c=>old[c.pt]=c.id);S.sel=[...new Set((S.sel||[]).map(n=>old[n]||n))];if(!S.sel.length)S.sel=['food']}
+
+const t=(k,...a)=>{const v=(T[S.lang]||T.pt)[k];return typeof v==='function'?v(...a):v};
 let tmpSel=[],used=new Set(),G=null,cur=0,sub='grid',seen=new Set(),peeked=false,holding=false,revealed=false,view='setup';
 
 const maxImp=()=>Math.max(1,Math.floor((S.p-1)/2));
-const customWords=()=>S.custom.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>({w:l,h:''})).filter(x=>x.w);
-const allCats=()=>{const c=[...CATS];const cw=customWords();if(cw.length)c.push({n:CUSTOM,w:cw});return c};
-const countOf=sel=>allCats().filter(c=>sel.includes(c.n)).reduce((a,c)=>a+c.w.length,0);
-const nameOf=i=>(S.names[i]||'').trim()||'Jogador '+(i+1);
+const customWords=()=>S.custom.split('\n').map(l=>l.trim()).filter(Boolean);
+const allCats=()=>{const c=DATA.map(d=>({id:d.id,n:d[S.lang],w:d['w'+S.lang].split('|')}));const cw=customWords();if(cw.length)c.push({id:'custom',n:t('myWords'),w:cw});return c};
+const countOf=sel=>allCats().filter(c=>sel.includes(c.id)).reduce((a,c)=>a+c.w.length,0);
+const nameOf=i=>(S.names[i]||'').trim()||t('player',i+1);
+
+function applyLang(){
+  document.documentElement.lang=S.lang==='pt'?'pt-BR':'en';
+  document.title=S.lang==='pt'?'Jogo do Impostor':'Impostor Game';
+  for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);
+  for(const e of document.querySelectorAll('[data-ta]'))e.setAttribute('aria-label',t(e.dataset.ta));
+  for(const e of document.querySelectorAll('[data-tp]'))e.placeholder=t(e.dataset.tp);
+  $('lPt').classList.toggle('on',S.lang==='pt');$('lEn').classList.toggle('on',S.lang==='en');
+  $('lPt').setAttribute('aria-pressed',S.lang==='pt');$('lEn').setAttribute('aria-pressed',S.lang==='en');
+  $('names').innerHTML='';renderSetup();foot();
+}
 
 function show(v){view=v;for(const s of ['setup','cats','reveal','play'])$(s).classList.toggle('hidden',s!==v);window.scrollTo(0,0);foot()}
 
 function foot(){
-  const m=$('mainBtn'),s=$('subBtn');
-  s.classList.add('hidden');$('mainBtn').parentElement.parentElement.classList.remove('hidden');
-  if(view==='setup'){m.textContent='▶  Começar jogo'}
-  else if(view==='cats'){$('mainBtn').parentElement.parentElement.classList.add('hidden')}
-  else if(view==='reveal'&&sub==='grid'){const f=S.p-seen.size;m.textContent=f?`Faltam ${f} ${f>1?'jogadores':'jogador'}`:'Todos viram — começar'}
-  else if(view==='reveal'){m.textContent=peeked?'Pronto, passar o celular':'Segure o card para ver';if(!peeked){s.classList.remove('hidden');s.textContent='Não sou eu — voltar'}}
-  else if(view==='play'){m.textContent=revealed?'Nova partida':'Revelar o impostor';s.classList.remove('hidden');s.textContent=revealed?'Ajustes':'Ajustes (encerra a partida)'}
+  const m=$('mainBtn'),s=$('subBtn'),f=m.parentElement.parentElement;
+  s.classList.add('hidden');f.classList.remove('hidden');
+  if(view==='setup'){m.textContent=t('start')}
+  else if(view==='cats'){f.classList.add('hidden')}
+  else if(view==='reveal'&&sub==='grid'){const n=S.p-seen.size;m.textContent=n?t('left',n):t('allSeen')}
+  else if(view==='reveal'){m.textContent=peeked?t('ready'):t('holdCard');if(!peeked){s.classList.remove('hidden');s.textContent=t('notMe')}}
+  else if(view==='play'){m.textContent=revealed?t('newRound'):t('revealImp');s.classList.remove('hidden');s.textContent=revealed?t('settings'):t('settingsEnd')}
   m.disabled=view==='reveal'&&(sub==='grid'?seen.size<S.p:!peeked);m.style.opacity=m.disabled?.5:1;
 }
 
 function renderSetup(){
   S.i=Math.min(S.i,maxImp());
-  $('pVal').textContent=S.p;$('iVal').textContent=S.i;$('iMax').textContent='Máx. '+maxImp();
+  $('pVal').textContent=S.p;$('iVal').textContent=S.i;$('iMax').textContent=t('max',maxImp());
   $('pMinus').disabled=S.p<=3;$('pPlus').disabled=S.p>=20;$('iMinus').disabled=S.i<=1;$('iPlus').disabled=S.i>=maxImp();
   $('tCat').lastElementChild.classList.toggle('on',S.cat);
-  const valid=S.sel.filter(n=>allCats().some(c=>c.n===n));
-  $('catSum').textContent=valid.length?(valid.length>3?valid.length+' categorias':valid.join(', ')):'Nenhuma selecionada';
-  $('catCount').textContent=countOf(valid)+' palavras';
+  const cs=allCats(),valid=S.sel.filter(id=>cs.some(c=>c.id===id));
+  $('catSum').textContent=valid.length?(valid.length>3?t('nCats',valid.length):valid.map(id=>cs.find(c=>c.id===id).n).join(', ')):t('none');
+  $('catCount').textContent=t('nWords',countOf(valid));
   const box=$('names');
   if(box.children.length!==S.p){
-    box.innerHTML=Array.from({length:S.p},(_,i)=>`<input data-i="${i}" maxlength="16" placeholder="Jogador ${i+1}" value="${esc(S.names[i]||'')}">`).join('');
+    box.innerHTML=Array.from({length:S.p},(_,i)=>`<input data-i="${i}" maxlength="16" placeholder="${esc(t('player',i+1))}" value="${esc(S.names[i]||'')}">`).join('');
   }
   save('s',S);
 }
 
 function renderCats(){
   const cs=allCats();
-  $('catList').innerHTML=cs.map(c=>`<button class="cat ${tmpSel.includes(c.n)?'on':''}" data-n="${esc(c.n)}"><span class="ci">${esc(c.n.slice(0,2).toUpperCase())}</span><span class="t"><b>${esc(c.n)}</b><small>${c.w.length} palavras · ex.: ${esc(c.w.slice(0,3).map(x=>x.w).join(', '))}</small></span><span class="chk"></span></button>`).join('');
-  $('sSel').textContent=tmpSel.length+(tmpSel.length===1?' selecionada':' selecionadas');
-  $('sWords').textContent=countOf(tmpSel)+' palavras';
-  $('selAll').textContent=tmpSel.length===cs.length?'Limpar seleção':'Selecionar todas';
+  $('catList').innerHTML=cs.map(c=>`<button class="cat ${tmpSel.includes(c.id)?'on':''}" data-n="${esc(c.id)}"><span class="ci">${esc(c.n.slice(0,2).toUpperCase())}</span><span class="t"><b>${esc(c.n)}</b><small>${esc(t('nWords',c.w.length))} · ${esc(t('eg'))} ${esc(c.w.slice(0,3).join(', '))}</small></span><span class="chk"></span></button>`).join('');
+  $('sSel').textContent=t('nSel',tmpSel.length);
+  $('sWords').textContent=t('nWords',countOf(tmpSel));
+  $('selAll').textContent=tmpSel.length===cs.length?t('clear'):t('selAll');
 }
 
 function newGame(){
-  const pool=[];allCats().filter(c=>S.sel.includes(c.n)).forEach(c=>c.w.forEach(w=>pool.push({...w,c:c.n})));
+  const pool=[];allCats().filter(c=>S.sel.includes(c.id)).forEach(c=>c.w.forEach(w=>pool.push({w,c:c.n,k:S.lang+c.id+w})));
   if(!pool.length){openCats();return}
-  let free=pool.filter(x=>!used.has(x.c+x.w));if(!free.length){used.clear();free=pool}
-  const pick=free[Math.floor(Math.random()*free.length)];used.add(pick.c+pick.w);
+  let free=pool.filter(x=>!used.has(x.k));if(!free.length){used.clear();free=pool}
+  const pick=free[Math.floor(Math.random()*free.length)];used.add(pick.k);
   const idx=[...Array(S.p).keys()].sort(()=>Math.random()-.5);
   G={word:pick,imps:new Set(idx.slice(0,S.i)),first:Math.floor(Math.random()*S.p)};
   seen=new Set();sub='grid';peeked=false;revealed=false;renderReveal();show('reveal');
@@ -264,8 +351,8 @@ function renderReveal(){
   $('rGrid').classList.toggle('hidden',sub!=='grid');$('rOne').classList.toggle('hidden',sub==='grid');
   if(sub==='grid'){
     $('rProg').style.width=(seen.size/S.p*100)+'%';
-    $('rCount').textContent=`${seen.size} de ${S.p} já viram`;
-    $('plist').innerHTML=Array.from({length:S.p},(_,i)=>`<button class="pl ${seen.has(i)?'seen':''}" data-i="${i}">${esc(nameOf(i))}<small>${seen.has(i)?'✓ já viu':'toque para ver'}</small></button>`).join('');
+    $('rCount').textContent=t('seenCount',seen.size,S.p);
+    $('plist').innerHTML=Array.from({length:S.p},(_,i)=>`<button class="pl ${seen.has(i)?'seen':''}" data-i="${i}">${esc(nameOf(i))}<small>${esc(seen.has(i)?t('seen'):t('tapSee'))}</small></button>`).join('');
   }else{
     $('rName').textContent=nameOf(cur);
     paintCard();
@@ -276,12 +363,12 @@ function renderReveal(){
 function paintCard(){
   const c=$('rCard');c.classList.remove('imp');c.classList.toggle('held',holding);
   if(!holding){
-    c.innerHTML=`<div class="cover"><svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.6"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1V3.5a1.5 1.5 0 0 1 3 0V10m0-4.5a1.5 1.5 0 0 1 3 0V13a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.8-2.4L3.6 14a1.6 1.6 0 0 1 2.4-2l3 2.5V11"/></svg>Segure para ver<br><span style="color:var(--mute);font-weight:400;font-size:15px">Só ${esc(nameOf(cur))} pode olhar</span></div>`;
+    c.innerHTML=`<div class="cover"><svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.6"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1V3.5a1.5 1.5 0 0 1 3 0V10m0-4.5a1.5 1.5 0 0 1 3 0V13a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.8-2.4L3.6 14a1.6 1.6 0 0 1 2.4-2l3 2.5V11"/></svg>${esc(t('hold'))}<br><span style="color:var(--mute);font-weight:400;font-size:15px">${esc(t('onlyX',nameOf(cur)))}</span></div>`;
   }else if(G.imps.has(cur)){
     c.classList.add('imp');
-    c.innerHTML=`<div class="lbl">Você é o</div><div class="word" style="color:#fca5a5">IMPOSTOR</div>${S.cat?`<span class="cat2">Categoria: ${esc(G.word.c)}</span>`:''}<div class="lbl" style="margin-top:18px">Disfarce e descubra a palavra</div>`;
+    c.innerHTML=`<div class="lbl">${esc(t('youAre'))}</div><div class="word" style="color:#fca5a5">IMPOSTOR</div>${S.cat?`<span class="cat2">${esc(t('cat'))}: ${esc(G.word.c)}</span>`:''}<div class="lbl" style="margin-top:18px">${esc(t('blend'))}</div>`;
   }else{
-    c.innerHTML=`<div class="lbl">A palavra secreta é</div><div class="word">${esc(G.word.w)}</div><span class="cat2">${esc(G.word.c)}</span><div class="lbl" style="margin-top:18px">Não deixe ninguém ver</div>`;
+    c.innerHTML=`<div class="lbl">${esc(t('secret'))}</div><div class="word">${esc(G.word.w)}</div><span class="cat2">${esc(G.word.c)}</span><div class="lbl" style="margin-top:18px">${esc(t('noPeek'))}</div>`;
   }
 }
 
@@ -296,13 +383,15 @@ function renderPlay(){
   const r=$('result');r.classList.toggle('hidden',!revealed);
   if(revealed){
     const names=[...G.imps].sort((a,b)=>a-b).map(nameOf);
-    r.innerHTML=`<div style="color:#fca5a5">${names.length>1?'Os impostores eram':'O impostor era'}</div><div class="imps">${esc(names.join(' e '))}</div><div class="w">Palavra: <b>${esc(G.word.w)}</b></div><div class="w">Categoria: <b>${esc(G.word.c)}</b></div>`;
+    r.innerHTML=`<div style="color:#fca5a5">${esc(names.length>1?t('impsWere'):t('impWas'))}</div><div class="imps">${esc(names.join(t('and')))}</div><div class="w">${esc(t('word'))}: <b>${esc(G.word.w)}</b></div><div class="w">${esc(t('cat'))}: <b>${esc(G.word.c)}</b></div>`;
   }
   foot();
 }
 
 function openCats(){tmpSel=[...S.sel];$('custom').value=S.custom;renderCats();show('cats')}
 
+$('lPt').onclick=()=>{S.lang='pt';applyLang()};
+$('lEn').onclick=()=>{S.lang='en';applyLang()};
 $('pMinus').onclick=()=>{if(S.p>3){S.p--;renderSetup()}};
 $('pPlus').onclick=()=>{if(S.p<20){S.p++;renderSetup()}};
 $('iMinus').onclick=()=>{if(S.i>1){S.i--;renderSetup()}};
@@ -311,10 +400,10 @@ $('tCat').onclick=()=>{S.cat=!S.cat;renderSetup()};
 $('names').addEventListener('input',e=>{const i=+e.target.dataset.i;S.names[i]=e.target.value;save('s',S)});
 $('openCats').onclick=openCats;
 $('catList').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;const n=b.dataset.n;tmpSel=tmpSel.includes(n)?tmpSel.filter(x=>x!==n):[...tmpSel,n];renderCats()});
-$('selAll').onclick=()=>{const cs=allCats().map(c=>c.n);tmpSel=tmpSel.length===cs.length?[]:cs;renderCats()};
-$('custom').addEventListener('input',()=>{const old=S.custom;S.custom=$('custom').value;const has=customWords().length;if(has&&!old.trim()&&!tmpSel.includes(CUSTOM))tmpSel.push(CUSTOM);if(!has)tmpSel=tmpSel.filter(x=>x!==CUSTOM);renderCats()});
+$('selAll').onclick=()=>{const cs=allCats().map(c=>c.id);tmpSel=tmpSel.length===cs.length?[]:cs;renderCats()};
+$('custom').addEventListener('input',()=>{const old=S.custom;S.custom=$('custom').value;const has=customWords().length;if(has&&!old.trim()&&!tmpSel.includes('custom'))tmpSel.push('custom');if(!has)tmpSel=tmpSel.filter(x=>x!=='custom');renderCats()});
 $('catBack').onclick=()=>{renderSetup();show('setup')};
-$('catSave').onclick=()=>{S.sel=tmpSel.length?tmpSel:['Comidas'];save('s',S);renderSetup();show('setup')};
+$('catSave').onclick=()=>{S.sel=tmpSel.length?tmpSel:['food'];save('s',S);renderSetup();show('setup')};
 {
   const c=$('rCard');
   c.addEventListener('pointerdown',e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}hold(true)});
@@ -337,8 +426,9 @@ $('subBtn').onclick=()=>{if(view==='reveal'){if(!peeked)toGrid();return}renderSe
 
 // Botão voltar do Android: volta para os ajustes em vez de fechar o app
 window.androidBack=()=>{if(view==='setup')return false;if(view==='reveal'&&sub==='card'){toGrid();return true}if(view==='cats'){renderSetup();show('setup');return true}renderSetup();show('setup');return true};
-renderSetup();foot();
+applyLang();
 }
+
 </script>
 </body>
 </html>
